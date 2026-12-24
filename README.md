@@ -4,9 +4,12 @@ A 2-player chess app (Local & Online) built around the Fischer–Polgár
 **Chess960 draw experiment** and every documented 8×8, 32-piece
 starting-position system in chess history.
 
-Three switchable design themes — each with its own hand-drawn SVG Staunton
-piece set — selected in **Settings** and remembered across visits:
+Four switchable design themes — each with its own hand-drawn SVG piece
+set — selected in **Settings** and remembered across visits:
 
+- **TOP-DOWN** (default) — pieces drawn as seen from above: pawns are
+  concentric discs, rooks are crenellated squares, knights are heads from
+  above, queen/king are crowns from above. Slate & bone squares.
 - **NOIR** — flat graphite, slate & bone squares, amber accent.
 - **BLANC** — warm paper, limestone & oak squares, oxblood accent, porcelain pieces.
 - **SWISS** — deep green & bone colour blocks, signal-orange accent, chunky poster pieces.

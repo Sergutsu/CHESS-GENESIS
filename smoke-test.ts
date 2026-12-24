@@ -237,13 +237,13 @@ async function main() {
         }
       }
     }
-    assert("all 36 piece glyphs distinct", sets.size === 36);
-    assert("default theme is noir", dom.window.document.documentElement.getAttribute("data-theme") === "noir");
+    assert("all 48 piece glyphs distinct", sets.size === 48);
+    assert("default theme is topdown", dom.window.document.documentElement.getAttribute("data-theme") === "topdown");
 
     (app.querySelector('[data-act="settings"]') as HTMLElement).click();
     await new Promise((r) => setTimeout(r, 40));
     const themeBtns = Array.from(app.querySelectorAll("[data-theme-choice]")) as HTMLElement[];
-    assert("theme picker has 3 themes", themeBtns.length === 3);
+    assert("theme picker has 4 themes", themeBtns.length === 4);
     themeBtns.find((b) => b.dataset.themeChoice === "swiss")?.click();
     await new Promise((r) => setTimeout(r, 40));
     assert("switching to swiss sets data-theme", dom.window.document.documentElement.getAttribute("data-theme") === "swiss");

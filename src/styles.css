@@ -1,13 +1,55 @@
 /* ============================================================================
-   CHESS GENESIS — three editorial themes.
+   CHESS GENESIS — four visual themes.
+   topdown · overhead plan-view pieces, slate & bone board (default)
    noir  · flat graphite, slate & bone, amber accent
    blanc · warm paper, limestone & oak, oxblood accent
    swiss · deep green, bone panels, signal-orange accent, hard keylines
-   Theme is selected with html[data-theme="…"] (default: noir).
+   Theme is selected with html[data-theme="…"] (default: topdown).
    ========================================================================== */
 
-/* ---------------- Noir (default) ---------------- */
+/* ---------------- Top-down (default) ---------------- */
 :root,
+html[data-theme="topdown"] {
+  --bg: #101418;
+  --bg-2: #161c22;
+  --panel: #1a2027;
+  --panel-2: #222a33;
+  --ink: #e8e6e0;
+  --ink-dim: #98a1ad;
+  --ink-faint: #66707c;
+  --line: #2b333d;
+  --line-strong: #414c59;
+  --accent: #e3b94e;
+  --accent-ink: #1a1405;
+  --accent-2: #e04b4b;
+  --accent-2-ink: #ffffff;
+  --ok: #35b558;
+  --sq-light: #e8e6df;
+  --sq-dark: #5b6b7f;
+  --frame: #0b0e11;
+  --frame-pad: 8px;
+  --coord-ink: #98a1ad;
+  --sq-last-tint: rgba(227, 185, 78, 0.3);
+  --sq-selected-tint: rgba(227, 185, 78, 0.35);
+  --sq-dot: rgba(20, 20, 25, 0.28);
+  --sq-capture: rgba(20, 20, 25, 0.45);
+  --sq-check: rgba(224, 75, 75, 0.85);
+  --hl-a: rgba(227, 185, 78, 0.45);
+  --hl-b: rgba(224, 75, 75, 0.45);
+  --arrow-a: #e3b94e;
+  --arrow-b: #e04b4b;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --header-bg: rgba(16, 20, 24, 0.94);
+  --header-line: var(--line);
+  --coords-font-size: clamp(8px, 1.3vmin, 12px);
+}
+
+/* ---------------- Noir ---------------- */
 html[data-theme="noir"] {
   --bg: #131519;
   --bg-2: #1b1e24;

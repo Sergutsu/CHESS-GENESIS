@@ -1,6 +1,6 @@
 // ============================================================================
-//  CHESS GENESIS — Application orchestrator. Three switchable visual themes
-//  (noir / blanc / swiss), all driven by html[data-theme].
+//  CHESS GENESIS — Application orchestrator. Four switchable visual themes
+//  (topdown / noir / blanc / swiss), all driven by html[data-theme].
 //  Wires: header, board column, context ledger (pre-game Draw ceremony /
 //  draft / in-game), online session, promotion modal, end banner.
 // ============================================================================
@@ -93,7 +93,7 @@ class App {
   private settingsOpen = false;
   private ledgerOpen = typeof window !== "undefined" ? window.innerWidth >= 980 : true;
   private tableMode = false;
-  private theme: "noir" | "blanc" | "swiss" = "noir";
+  private theme: "topdown" | "noir" | "blanc" | "swiss" = "topdown";
 
   // DOM refs
   private headerEl!: HTMLElement;
@@ -108,7 +108,7 @@ class App {
   constructor() {
     try {
       const saved = localStorage.getItem("cg-theme");
-      if (saved === "noir" || saved === "blanc" || saved === "swiss") this.theme = saved;
+      if (saved === "topdown" || saved === "noir" || saved === "blanc" || saved === "swiss") this.theme = saved;
     } catch {
       /* private mode / jsdom */
     }
@@ -157,7 +157,7 @@ class App {
   //  Theme
   // ------------------------------------------------------------------
 
-  private applyTheme(t: "noir" | "blanc" | "swiss", rerender = true): void {
+  private applyTheme(t: "topdown" | "noir" | "blanc" | "swiss", rerender = true): void {
     this.theme = t;
     document.documentElement.setAttribute("data-theme", t);
     try {
@@ -1116,6 +1116,7 @@ class App {
           <div class="theme-picker">
             ${(
               [
+                ["topdown", "TOP-DOWN", "Overhead plan view — pieces seen from above."],
                 ["noir", "NOIR", "Flat graphite, slate & bone, amber."],
                 ["blanc", "BLANC", "Paper, limestone & oak, oxblood."],
                 ["swiss", "SWISS", "Deep green, bone panels, orange."],
@@ -1125,9 +1126,9 @@ class App {
                 ([id, name, desc]) => `
               <button class="theme-btn ${this.theme === id ? "active" : ""}" data-theme-choice="${id}">
                 <span class="theme-swatches">
-                  <i style="background:${id === "noir" ? "#131519" : id === "blanc" ? "#F7F4EC" : "#1E3D2F"}"></i>
-                  <i style="background:${id === "noir" ? "#E9E4D8" : id === "blanc" ? "#9A7B5F" : "#F2EDE3"}"></i>
-                  <i style="background:${id === "noir" ? "#E8A33D" : id === "blanc" ? "#7A2E2B" : "#E4572E"}"></i>
+                  <i style="background:${id === "topdown" ? "#101418" : id === "noir" ? "#131519" : id === "blanc" ? "#F7F4EC" : "#1E3D2F"}"></i>
+                  <i style="background:${id === "topdown" ? "#5B6B7F" : id === "noir" ? "#E9E4D8" : id === "blanc" ? "#9A7B5F" : "#F2EDE3"}"></i>
+                  <i style="background:${id === "topdown" ? "#E3B94E" : id === "noir" ? "#E8A33D" : id === "blanc" ? "#7A2E2B" : "#E4572E"}"></i>
                 </span>
                 <span class="theme-btn-name">${name}</span>
                 <span class="theme-btn-desc">${desc}</span>
@@ -1177,7 +1178,7 @@ class App {
     });
     panel.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((b) =>
       b.addEventListener("click", () =>
-        this.applyTheme(b.dataset.themeChoice as "noir" | "blanc" | "swiss")
+        this.applyTheme(b.dataset.themeChoice as "topdown" | "noir" | "blanc" | "swiss")
       )
     );
     panel.querySelector(".settings-close")?.addEventListener("click", () => {
