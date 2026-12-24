@@ -50,6 +50,8 @@ export class BoardView {
   private coordRankRight: HTMLElement;
   private state: BoardState;
   private cb: BoardCallbacks;
+  private mountObserver: ResizeObserver | null = null;
+  private lastFitSize = 0;
 
   // drag state
   private dragging: {
@@ -125,6 +127,53 @@ export class BoardView {
     container.appendChild(this.root);
     this.bindInput();
     this.render();
+    this.installSizing();
+  }
+
+  // ------------------------------------------------------------------
+  //  Bulletproof square sizing: measure the mount and set explicit px.
+  // ------------------------------------------------------------------
+
+  private installSizing(): void {
+    this.fitBoard();
+    window.addEventListener("resize", () => this.fitBoard());
+    if (typeof ResizeObserver !== "undefined" && this.root.parentElement) {
+      this.mountObserver = new ResizeObserver(() => this.fitBoard());
+      this.mountObserver.observe(this.root.parentElement);
+    }
+  }
+
+  // Public: App calls this after layout-affecting renders (plate swaps,
+  // banner strips, panel changes).
+  refit(): void {
+    this.fitBoard();
+  }
+
+  private fitBoard(): void {
+    const mount = this.root.parentElement;
+    if (!mount) return;
+    let availW = mount.clientWidth;
+    let availH = mount.clientHeight;
+    // If the mount height has collapsed (very short viewports / first paint),
+    // derive a sane square from the viewport instead of rendering a 0px board.
+    if (availH < 60) {
+      const vh = window.innerHeight || 640;
+      availH = Math.max(availW * 0.92, Math.min(vh * 0.62, 720));
+    }
+    if (availW < 60) {
+      const vw = window.innerWidth || 640;
+      availW = Math.max(200, Math.min(vw * 0.92, 720));
+    }
+    const size = Math.max(220, Math.floor(Math.min(availW, availH)));
+    if (size !== this.lastFitSize) {
+      this.lastFitSize = size;
+      this.root.style.width = size + "px";
+      this.root.style.height = size + "px";
+      // Publish the size so surrounding chrome (player plates) can align
+      // exactly with the board edges.
+      const col = mount.parentElement;
+      if (col) col.style.setProperty("--board-size", size + "px");
+    }
   }
 
   setState(patch: Partial<BoardState>): void {
@@ -149,6 +198,21 @@ export class BoardView {
     const f = 7 - (visualIndex % 8);
     const r = 7 - Math.floor(visualIndex / 8);
     return r * 8 + f;
+  }
+
+  // The DOM grid renders children left->right, TOP->BOTTOM. This maps a DOM
+  // child index to the engine square that belongs at that pixel position,
+  // keeping square colours, highlights and pieces in exact agreement with
+  // squareFromPoint() click resolution.
+  private domIndexToSquare(domIndex: number): Square {
+    const col = domIndex % 8; // 0..7 from left
+    const rowFromTop = Math.floor(domIndex / 8); // 0..7 from top
+    if (!this.state.flipped) {
+      // White at the bottom: top row is rank 8.
+      return (7 - rowFromTop) * 8 + col;
+    }
+    // Black at the bottom (board rotated 180°): top row is rank 1, files reversed.
+    return rowFromTop * 8 + (7 - col);
   }
   private squareToVisual(sq: Square): number {
     if (!this.state.flipped) return sq;
@@ -292,8 +356,10 @@ export class BoardView {
   }
 
   private renderCoords(): void {
+    // Non-flipped (White at the bottom): ranks run 8..1 top->bottom.
+    // Flipped (Black at the bottom): ranks run 1..8 top->bottom, files h..a.
     const files = this.state.flipped ? [...FILES].reverse() : FILES;
-    const ranks = this.state.flipped ? [...RANKS].reverse() : RANKS;
+    const ranks = this.state.flipped ? RANKS : [...RANKS].reverse();
     this.coordFileTop.innerHTML = files.map((f) => `<span>${f}</span>`).join("");
     this.coordFileBottom.innerHTML = files.map((f) => `<span>${f}</span>`).join("");
     this.coordRankLeft.innerHTML = ranks.map((r) => `<span>${r}</span>`).join("");
@@ -304,7 +370,7 @@ export class BoardView {
     const s = this.state;
     for (let visual = 0; visual < 64; visual++) {
       const elSq = this.squares[visual];
-      const sq = this.visualToSquare(visual);
+      const sq = this.domIndexToSquare(visual);
       const f = sq % 8;
       const r = Math.floor(sq / 8);
       const light = (f + r) % 2 === 1;

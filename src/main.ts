@@ -872,6 +872,9 @@ class App {
     this.renderLedgerPanel();
     this.renderBannerHost();
     this.updateHeaderButtons();
+    // Layout-affecting elements (plates, banner strip) may have changed the
+    // space available to the board — re-measure after the DOM settles.
+    window.requestAnimationFrame(() => this.board.refit());
   }
 
   private updateHeaderButtons(): void {
@@ -974,6 +977,7 @@ class App {
     mount.appendChild(this.plateBottom.root);
     mount.appendChild(this.bannerHost);
     this.renderPlates();
+    this.board.refit();
   }
 
   private renderLobbyBoard(): void {
@@ -1932,6 +1936,7 @@ class App {
     else if (res.kind === "insufficient") text = "DRAW — INSUFFICIENT MATERIAL";
     strip.innerHTML = `<span>${text}</span>`;
     this.bannerHost.appendChild(strip);
+    this.board.refit();
   }
 
   // ------------------------------------------------------------------

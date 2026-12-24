@@ -254,6 +254,7 @@ body {
   gap: 22px;
   padding: 16px 22px 18px;
   min-height: 0;
+  min-width: 0;
 }
 
 .salon-board-col {
@@ -264,6 +265,7 @@ body {
   min-width: 0;
   min-height: 0;
   gap: 8px;
+  overflow: visible;
 }
 
 .salon-ledger-col {
@@ -289,27 +291,31 @@ body {
 .board-mount {
   width: 100%;
   display: flex;
+  align-items: center;
   justify-content: center;
   min-height: 0;
-  flex: 1;
-  container-type: size;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 /* ---------------- The Baroque board ---------------- */
+/* Sizing is driven in explicit pixels by BoardView.fitBoard() (JS), which
+   measures .board-mount and sets an exact square size on .board-root. This
+   avoids container-query units (cqh) and circular percentage chains that can
+   collapse the board to a single square in some browsers/webviews. */
 
 .board-root {
   position: relative;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 auto;
+  width: 480px; /* fallback before JS measures */
+  height: 480px;
 }
 
 .board-frame {
-  position: relative;
-  padding: clamp(14px, 2.2vmin, 26px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: clamp(10px, 1.9vmin, 26px);
   background:
     linear-gradient(135deg, #33211488, transparent 45%),
     linear-gradient(315deg, #33211488, transparent 45%),
@@ -343,8 +349,9 @@ body {
 
 .board-inner {
   position: relative;
-  width: min(100%, 100cqh - 8px);
-  aspect-ratio: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
   border: 1px solid rgba(200, 162, 83, 0.65);
   box-shadow: 0 0 0 1px #17100a, 0 8px 30px rgba(0, 0, 0, 0.6);
 }
@@ -589,7 +596,7 @@ body {
 
 .player-plate {
   width: 100%;
-  max-width: min(76vh, 720px);
+  max-width: var(--board-size, min(76vh, 720px));
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1882,8 +1889,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 6, 4, 0.82);
-  backdrop-filter: blur(3px);
+  background: rgba(10, 6, 4, 0.86);
   animation: overlayIn 0.22s ease-out;
   padding: 18px;
 }
@@ -2302,10 +2308,8 @@ kbd {
     overflow-y: auto;
   }
   .salon-board-col { flex: 0 0 auto; }
-  .board-mount { container-type: normal; }
-  .board-root { height: auto; width: min(92vw, 62vh); }
-  .board-inner { width: 100%; }
-  .player-plate { max-width: min(92vw, 62vh); }
+  .board-mount { flex: 0 0 auto; height: min(94vw, 58vh); min-height: 230px; }
+  .player-plate { max-width: min(var(--board-size, 92vw), 100%); }
   .salon-ledger-col {
     max-width: none;
     min-width: 0;

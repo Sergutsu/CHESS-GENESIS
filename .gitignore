@@ -7,3 +7,10 @@ dist
 .netplay-out.mjs
 .twotab-out.mjs
 .debug-*.mjs
+.t0.mjs
+.t1.mjs
+.t2.mjs
+.t3.mjs
+.t4.mjs
+.t5.mjs
+.sizing-out.mjs
