@@ -169,6 +169,8 @@ textarea {
   position: relative;
   height: 100vh;
   height: 100dvh;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
@@ -195,20 +197,16 @@ kbd {
 
 /* ---------------- Header ---------------- */
 .salon-header {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 40;
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 9px 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  padding: 10px 22px;
+  border-bottom: 2px solid var(--header-line);
   background: var(--header-bg);
-  box-shadow: var(--shadow);
+  flex: 0 0 auto;
 }
 
 .brand {
@@ -376,37 +374,41 @@ html[data-theme="swiss"] .brand-sub {
   color: var(--accent-ink);
 }
 
-/* ---------------- Layout ---------------- */
+/* ---------------- Layout ----------------
+   In-flow grid: nothing ever overlaps the board.
+   Landscape:  rail-left | board | rail-right
+   Portrait:   plate-top / board / plate-bottom / panel
+   Table mode: plates bracket the board (top & bottom), the rail is
+   hidden, and the board flips between turns (2 players, one device). */
 .salon {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  grid-template-columns: 300px minmax(0, 1fr) 384px;
+  grid-template-areas: "left board right";
+}
+
+.salon-rail-left {
+  grid-area: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
 }
 
 .salon-board-col {
-  position: absolute;
-  inset: 0;
-}
-
-/* The board is full-screen: the mount fills the viewport and the board
-   is sized to min(vw, vh) by BoardView.fitBoard(). */
-.board-mount {
-  position: absolute;
-  inset: 0;
+  grid-area: board;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* Floating side panel: overlays the board on the right; never takes
-   layout space. Collapsed via the header panel button. */
 .salon-ledger-col {
-  position: absolute;
-  right: 14px;
-  top: 78px;
-  bottom: 14px;
-  width: 384px;
-  z-index: 35;
+  grid-area: right;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -416,29 +418,45 @@ html[data-theme="swiss"] .brand-sub {
   display: none;
 }
 
-/* Floating banner strip above the bottom plate. */
-.banner-host {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 72px;
-  width: min(560px, 92vw);
-  z-index: 30;
+.board-mount {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
   display: flex;
+  align-items: center;
   justify-content: center;
-  pointer-events: none;
 }
 
-.banner-host > * {
-  pointer-events: auto;
+.banner-host {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* Panel closed: the board takes the freed column. */
+.salon.panel-closed {
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-areas: "left board";
+}
+
+/* Table mode: plates live in the board column; the rail disappears. */
+.salon.layout-table {
+  grid-template-columns: minmax(0, 1fr) 384px;
+  grid-template-areas: "board right";
+}
+
+.salon.layout-table.panel-closed {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "board";
+}
+
+.salon.layout-table .salon-rail-left {
+  display: none;
 }
 
 /* ---------------- Player plates ---------------- */
 .player-plate {
-  position: absolute;
-  left: 14px;
-  width: min(360px, 44vw);
-  z-index: 30;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -448,14 +466,6 @@ html[data-theme="swiss"] .brand-sub {
   background: var(--panel);
   box-shadow: var(--shadow);
   transition: border-color 0.25s, box-shadow 0.25s;
-}
-
-.player-plate.plate-top {
-  top: 78px;
-}
-
-.player-plate.plate-bottom {
-  bottom: 14px;
 }
 
 .player-plate.plate-active {
@@ -2471,26 +2481,59 @@ html[data-theme="swiss"] .gold-btn {
   font-weight: 600;
 }
 
-/* ---------------- Responsive ---------------- */
-@media (max-width: 880px) {
-  .salon-ledger-col {
-    position: fixed;
-    inset: 12px;
-    top: 64px;
-    width: auto;
-    z-index: 60;
+/* ---------------- Responsive ----------------
+   Portrait: panels go above and below the board. The left rail
+   dissolves (display: contents) so the two plates become grid rows
+   bracketing the board, and the context panel sits below. */
+@media (max-width: 979px) {
+  .salon {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "plate-top" "board" "plate-bottom" "right";
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .salon-rail-left {
+    display: contents;
   }
 
   .player-plate.plate-top {
-    top: 64px;
-    left: 12px;
-    width: calc(100vw - 24px);
+    grid-area: plate-top;
   }
 
   .player-plate.plate-bottom {
-    bottom: 12px;
-    left: 12px;
-    width: calc(100vw - 24px);
+    grid-area: plate-bottom;
+  }
+
+  .salon-board-col {
+    grid-area: board;
+  }
+
+  .salon-ledger-col {
+    grid-area: right;
+    height: 38vh;
+    min-height: 220px;
+  }
+
+  .salon.panel-closed {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "plate-top" "board" "plate-bottom";
+  }
+
+  .salon.layout-table {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "board" "right";
+  }
+
+  .salon.layout-table.panel-closed {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "board";
+  }
+
+  .salon.layout-table .salon-rail-left {
+    display: none;
   }
 
   .brand-sub {

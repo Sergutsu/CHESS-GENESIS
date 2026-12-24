@@ -207,6 +207,24 @@ async function main() {
     assert("panel reopens on toggle", !app.querySelector(".salon-ledger-col")!.classList.contains("ledger-collapsed"));
   }
 
+  // ---- Table view: plates bracket the board, panel hidden, board intact ----
+  {
+    const tableBtn = app.querySelector('[data-act="table"]') as HTMLElement;
+    assert("table view toggle present", !!tableBtn);
+    tableBtn.click();
+    await new Promise((r) => setTimeout(r, 30));
+    assert("table mode sets layout-table", app.querySelector(".salon")!.classList.contains("layout-table"));
+    assert("table mode hides panel by default", app.querySelector(".salon-ledger-col")!.classList.contains("ledger-collapsed"));
+    assert("board still 64 squares in table mode", app.querySelectorAll(".square").length === 64);
+    const boardCol = app.querySelector(".salon-board-col")!;
+    assert("plates bracket the board in table mode",
+      boardCol.contains(app.querySelector(".plate-top")!) && boardCol.contains(app.querySelector(".plate-bottom")!));
+    tableBtn.click();
+    await new Promise((r) => setTimeout(r, 30));
+    assert("table mode off restores side layout", !app.querySelector(".salon")!.classList.contains("layout-table"));
+    assert("plates return to left rail", app.querySelector(".salon-rail-left")!.contains(app.querySelector(".plate-top")!));
+  }
+
   // ---- Themes: three piece sets, picker switches data-theme ----
   {
     const sets = new Set<string>();
