@@ -1,6 +1,9 @@
 // ============================================================================
 //  CHESS GENESIS — Three hand-drawn SVG Staunton piece sets.
 //
+//  topdown — overhead plan view: pieces read as shapes from above
+//            (pawn = concentric discs, rook = crenellated square,
+//             knight = head from above, queen/king = crowns from above).
 //  noir  — flat vector, crisp contour, restrained top-light.
 //  blanc — porcelain: soft gradient fill, warm-grey contour, ambient shadow.
 //  swiss — chunky poster style: hard offset shadow, heavy black contour.
@@ -11,18 +14,18 @@
 
 import { Color, PieceType } from "../engine/types";
 
-export type PieceTheme = "noir" | "blanc" | "swiss";
+export type PieceTheme = "topdown" | "noir" | "blanc" | "swiss";
 
-export const PIECE_THEMES: PieceTheme[] = ["noir", "blanc", "swiss"];
+export const PIECE_THEMES: PieceTheme[] = ["topdown", "noir", "blanc", "swiss"];
 
 export function currentPieceTheme(): PieceTheme {
   try {
     const t = document?.documentElement?.getAttribute?.("data-theme");
-    if (t === "noir" || t === "blanc" || t === "swiss") return t;
+    if (t === "topdown" || t === "noir" || t === "blanc" || t === "swiss") return t;
   } catch {
     /* jsdom / SSR guard */
   }
-  return "noir";
+  return "topdown";
 }
 
 interface Palette {
@@ -43,6 +46,11 @@ interface Palette {
 const BLANC_LIGHT: Record<Color, string> = { w: "#FCF8EE", b: "#463C31" };
 
 function palette(theme: PieceTheme, color: Color): Palette {
+  if (theme === "topdown") {
+    return color === "w"
+      ? { fill: "#EFEFEA", fill2: "#D6D6CC", line: "#141419", lw: 1.6, detail: "#141419", hl: "#FFFFFF", hlOp: 0, ground: null, groundOp: 0, hard: null, hardDx: 0, hardDy: 0 }
+      : { fill: "#232329", fill2: "#33333D", line: "#E9E5DA", lw: 1.4, detail: "#E9E5DA", hl: "#FFFFFF", hlOp: 0, ground: null, groundOp: 0, hard: null, hardDx: 0, hardDy: 0 };
+  }
   if (theme === "blanc") {
     // fill is a gradient reference so every body shape shares the
     // porcelain sheen; defs are emitted in pieceSvg().
@@ -197,6 +205,102 @@ function king(p: Palette): string {
   );
 }
 
+
+// ---------- top-down (overhead plan view) ---------------------------------
+// Drawn as seen directly from above: every piece is a flat plan of its
+// base and head, so silhouette alone identifies the piece.
+const circ = (cx: number, cy: number, r: number, p: Palette) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.fill}" stroke="${p.line}" stroke-width="${p.lw}"/>`;
+const circRing = (cx: number, cy: number, r: number, p: Palette) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.line}" stroke-width="${p.lw}"/>`;
+
+function tdPawn(p: Palette): string {
+  // Concentric discs: base, collar, head.
+  return (
+    circ(22.5, 22.5, 13, p) +
+    circRing(22.5, 22.5, 9.2, p) +
+    circ(22.5, 22.5, 6, p) +
+    dot(22.5, 22.5, 2.1, p)
+  );
+}
+
+function tdRook(p: Palette): string {
+  // Crenellated square plan: battlement knobs at the four corners.
+  const sq = (x: number, y: number, s: number) =>
+    `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${p.fill}" stroke="${p.line}" stroke-width="${p.lw}"/>`;
+  return (
+    sq(11, 11, 23) +
+    `<rect x="16" y="16" width="13" height="13" fill="none" stroke="${p.line}" stroke-width="${p.lw}"/>` +
+    sq(8.5, 8.5, 6) + sq(30.5, 8.5, 6) + sq(8.5, 30.5, 6) + sq(30.5, 30.5, 6) +
+    dot(22.5, 22.5, 2.1, p)
+  );
+}
+
+function tdKnight(p: Palette): string {
+  // Horse head from above: ears at the top, muzzle at the bottom.
+  const head =
+    "M22.5 39 C18.2 37.4 15.6 34.2 15.9 29.4 C16.1 24.6 17.6 20.4 18.9 16.3 L16.9 10.4 C16.4 8.7 17.7 7.1 19.3 7.5 L22.5 10.6 L25.7 7.5 C27.3 7.1 28.6 8.7 28.1 10.4 L26.1 16.3 C27.4 20.4 28.9 24.6 29.1 29.4 C29.4 34.2 26.8 37.4 22.5 39 Z";
+  return (
+    body(head, p) +
+    dot(19.4, 18.4, 1.2, p) +
+    dot(25.6, 18.4, 1.2, p) +
+    line(22.5, 12.4, 22.5, 30.5, p, 1.3) +
+    shade("M20.8 14.5 C20.2 20 20 26 20.6 32.6 C20.7 33.4 21.6 33.8 22.5 33.8 C23.4 33.8 24.3 33.4 24.4 32.6 C25 26 24.8 20 24.2 14.5 Z", p, 0.4)
+  );
+}
+
+function tdBishop(p: Palette): string {
+  // Mitre from above: pointed leaf with a diagonal cut and top ball.
+  const leaf =
+    "M22.5 7 C27.9 12.9 30.9 19.6 29.4 27.4 C28.2 32.7 25.4 35.6 22.5 35.6 C19.6 35.6 16.8 32.7 15.6 27.4 C14.1 19.6 17.1 12.9 22.5 7 Z";
+  return (
+    body(leaf, p) +
+    dot(22.5, 5.2, 2.3, p, p.fill) +
+    ring(22.5, 5.2, 2.3, 2.3, p) +
+    line(17.6, 26.5, 27.4, 15.2, p, 1.6) +
+    dot(22.5, 24.5, 1.5, p)
+  );
+}
+
+// Spike polygon for crown points (queen/king seen from above).
+function crownSpike(cx: number, cy: number, angleDeg: number, len: number, halfW: number, p: Palette): string {
+  const a = (angleDeg * Math.PI) / 180;
+  const ux = Math.cos(a), uy = Math.sin(a);
+  const px = -uy, py = ux;
+  const tip = `${(cx + ux * len).toFixed(2)},${(cy + uy * len).toFixed(2)}`;
+  const l = `${(cx - ux * 2 + px * halfW).toFixed(2)},${(cy - uy * 2 + py * halfW).toFixed(2)}`;
+  const r = `${(cx - ux * 2 - px * halfW).toFixed(2)},${(cy - uy * 2 - py * halfW).toFixed(2)}`;
+  return `<polygon points="${tip} ${l} ${r}" fill="${p.fill}" stroke="${p.line}" stroke-width="${p.lw}" stroke-linejoin="round"/>`;
+}
+
+function tdQueen(p: Palette): string {
+  // Six-point crown seen from above, gem in the middle.
+  let out = circ(22.5, 22.5, 13.5, p);
+  for (let i = 0; i < 6; i++) out += crownSpike(22.5, 22.5, i * 60 - 90, 19.5, 3.4, p);
+  out += circ(22.5, 22.5, 6.4, p) + dot(22.5, 22.5, 2.2, p);
+  return out;
+}
+
+function tdKing(p: Palette): string {
+  // Four-point crown with a cross at its centre — bigger than the queen.
+  let out = circ(22.5, 22.5, 13.5, p);
+  for (let i = 0; i < 4; i++) out += crownSpike(22.5, 22.5, i * 90 - 90, 19.5, 3.6, p);
+  out += circ(22.5, 22.5, 6.2, p);
+  out +=
+    `<rect x="21.1" y="17.6" width="2.8" height="9.8" rx="0.8" fill="${p.fill}" stroke="${p.line}" stroke-width="${p.lw}"/>` +
+    `<rect x="17.6" y="21.1" width="9.8" height="2.8" rx="0.8" fill="${p.fill}" stroke="${p.line}" stroke-width="${p.lw}"/>`;
+  return out;
+}
+
+const TD_GLYPHS: Record<PieceType, (p: Palette) => string> = {
+  p: tdPawn,
+  n: tdKnight,
+  b: tdBishop,
+  r: tdRook,
+  q: tdQueen,
+  k: tdKing,
+};
+
 const GLYPHS: Record<PieceType, (p: Palette) => string> = {
   p: pawn,
   n: knight,
@@ -213,11 +317,12 @@ export function pieceSvg(
   theme: PieceTheme = currentPieceTheme()
 ): string {
   const p = palette(theme, color);
+  const glyphs = theme === "topdown" ? TD_GLYPHS : GLYPHS;
   const defs =
     theme === "blanc"
       ? `<defs><linearGradient id="bl-${color}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BLANC_LIGHT[color]}"/><stop offset="1" stop-color="${p.fill2}"/></linearGradient></defs>`
       : "";
-  return `<svg class="piece piece-${color} piece-${type} ${extraClass}" viewBox="0 0 45 45" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${defs}${GLYPHS[type](p)}</svg>`;
+  return `<svg class="piece piece-${color} piece-${type} ${extraClass}" viewBox="0 0 45 45" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${defs}${glyphs[type](p)}</svg>`;
 }
 
 export function pieceDataUri(color: Color, type: PieceType, theme?: PieceTheme): string {

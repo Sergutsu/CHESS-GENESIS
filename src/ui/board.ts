@@ -465,16 +465,17 @@ function castleCrownSvg(): string {
 }
 
 function annotationColors(): { gold: string; crimson: string } {
-  let theme = "noir";
+  let theme = "topdown";
   try {
     const t = document?.documentElement?.getAttribute?.("data-theme");
-    if (t === "blanc" || t === "swiss") theme = t;
+    if (t === "noir" || t === "blanc" || t === "swiss") theme = t;
   } catch {
     /* ignore */
   }
   if (theme === "blanc") return { gold: "#7A2E2B", crimson: "#2F6B4F" };
   if (theme === "swiss") return { gold: "#E4572E", crimson: "#B3271E" };
-  return { gold: "#E8A33D", crimson: "#E04B4B" };
+  if (theme === "noir") return { gold: "#E8A33D", crimson: "#E04B4B" };
+  return { gold: "#E3B94E", crimson: "#E04B4B" };
 }
 
 function squareCenter(sq: Square, flipped: boolean): { x: number; y: number } {
