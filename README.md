@@ -15,21 +15,7 @@ set — selected in **Settings** and remembered across visits:
 - **SWISS** — deep green & bone colour blocks, signal-orange accent, chunky poster pieces.
 
 ## ♔ Play it on GitHub Pages
-
-This repo ships a ready-made **GitHub Actions deployment workflow**
-(`.github/workflows/deploy.yml`).
-
-**One-time setup (repo owner):**
-
-1. In your repository go to **Settings → Pages → Build and deployment → Source**
-   and select **GitHub Actions** (if a first workflow run already failed with
-   "Pages site not found", this step is the fix — then re-run the workflow from
-   the **Actions** tab).
-2. Push to `main` (or run the workflow manually from the **Actions** tab →
-   *Deploy CHESS GENESIS to GitHub Pages* → **Run workflow**).
-
 The salon will then be live at:
-
 ```
 https://sergutsu.github.io/CHESS-GENESIS/
 ```
