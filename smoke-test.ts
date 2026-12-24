@@ -1,6 +1,7 @@
 // Smoke test: boot the full app inside jsdom, exercise key flows, and fail on
 // any thrown error or console error.
 import { JSDOM } from "jsdom";
+import { pieceSvg, PIECE_THEMES } from "./src/ui/pieces";
 
 const errors: string[] = [];
 
@@ -78,7 +79,7 @@ async function main() {
   // Wait a tick for initial render.
   await new Promise((r) => setTimeout(r, 80));
 
-  assert("header rendered", html().includes("ROYAL GAMBIT"));
+  assert("header rendered", html().includes("CHESS GENESIS"));
   assert("board grid has 64 squares", app.querySelectorAll(".square").length === 64);
   assert("32 pieces rendered on board", app.querySelectorAll(".piece-slot").length === 32);
   assert("variant pill shows CHESS960", html().includes("CHESS960"));
@@ -184,13 +185,42 @@ async function main() {
   const onlineBtn = Array.from(app.querySelectorAll(".mode-btn")).find((b) => (b as HTMLElement).dataset.mode === "online") as HTMLElement;
   onlineBtn?.click();
   await new Promise((r) => setTimeout(r, 40));
-  assert("online lobby appears", html().includes("THE SALON LINK"));
+  assert("online lobby appears", html().includes("ONLINE LINK"));
   assert("2-tab method present", html().includes("2-TAB INSTANT"));
   assert("room code generated", /[A-Z]{4}[0-9][A-Z]/.test(html()));
   const manualTab = Array.from(app.querySelectorAll(".lobby-tab")).find((b) => (b as HTMLElement).dataset.method === "manual") as HTMLElement;
   manualTab?.click();
   await new Promise((r) => setTimeout(r, 30));
   assert("manual offer/answer UI", html().includes("GENERATE OFFER CODE"));
+
+  // ---- Themes: three piece sets, picker switches data-theme ----
+  {
+    const sets = new Set<string>();
+    for (const t of PIECE_THEMES) {
+      for (const c of ["w", "b"] as const) {
+        for (const ty of ["k", "q", "r", "b", "n", "p"] as const) {
+          const svg = pieceSvg(c, ty, "", t);
+          assert(`pieceSvg ${t} ${c}${ty} renders`, svg.startsWith("<svg") && svg.length > 120);
+          sets.add(svg);
+        }
+      }
+    }
+    assert("all 36 piece glyphs distinct", sets.size === 36);
+    assert("default theme is noir", dom.window.document.documentElement.getAttribute("data-theme") === "noir");
+
+    (app.querySelector('[data-act="settings"]') as HTMLElement).click();
+    await new Promise((r) => setTimeout(r, 40));
+    const themeBtns = Array.from(app.querySelectorAll("[data-theme-choice]")) as HTMLElement[];
+    assert("theme picker has 3 themes", themeBtns.length === 3);
+    themeBtns.find((b) => b.dataset.themeChoice === "swiss")?.click();
+    await new Promise((r) => setTimeout(r, 40));
+    assert("switching to swiss sets data-theme", dom.window.document.documentElement.getAttribute("data-theme") === "swiss");
+    themeBtns.find((b) => b.dataset.themeChoice === "blanc")?.click();
+    await new Promise((r) => setTimeout(r, 40));
+    assert("switching to blanc sets data-theme", dom.window.document.documentElement.getAttribute("data-theme") === "blanc");
+    assert("pieces re-rendered after theme switch", app.querySelectorAll(".piece-slot").length === 32);
+    (app.querySelector('[data-act="settings"]') as HTMLElement).click();
+  }
 
   console.log("\nConsole errors captured:", errors.length);
   for (const e of errors) console.log("  •", e);

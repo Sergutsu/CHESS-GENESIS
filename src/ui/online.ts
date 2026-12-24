@@ -74,7 +74,7 @@ export class OnlineLobby {
     this.root.innerHTML = `
       <div class="lobby-masthead">
         <span class="lobby-eyebrow">SERVERLESS NETPLAY</span>
-        <h3 class="lobby-title">THE SALON LINK</h3>
+        <h3 class="lobby-title">ONLINE LINK</h3>
       </div>
       <div class="lobby-tabs">
         <button class="lobby-tab ${this.method === "broadcast" ? "active" : ""}" data-method="broadcast">2-TAB INSTANT</button>
@@ -151,7 +151,7 @@ export class OnlineLobby {
             </select>
           </label>
         </div>
-        <button class="gold-btn lobby-start" data-act="host-start">OPEN THE SALON — CREATE ROOM</button>
+        <button class="gold-btn lobby-start" data-act="host-start">CREATE ROOM</button>
       `;
       body.querySelector<HTMLSelectElement>("[data-field=tc]")?.addEventListener("change", (e) => {
         this.timeControlId = (e.target as HTMLSelectElement).value;
@@ -183,7 +183,7 @@ export class OnlineLobby {
             <input data-field="room" maxlength="6" spellcheck="false" value="${this.room}" class="room-input"/>
           </label>
         </div>
-        <button class="gold-btn lobby-start" data-act="guest-start">JOIN THE SALON</button>
+        <button class="gold-btn lobby-start" data-act="guest-start">JOIN ROOM</button>
       `;
       body.querySelector<HTMLInputElement>("[data-field=room]")?.addEventListener("input", (e) => {
         this.room = (e.target as HTMLInputElement).value.toUpperCase();

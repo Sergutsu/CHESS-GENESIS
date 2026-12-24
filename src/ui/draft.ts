@@ -403,7 +403,7 @@ export function architectValidate(a: ArchitectState): void {
   void others;
   a.valid = ok;
   a.message = ok
-    ? "Position legal — ready for the salon." + countNote
+    ? "Position legal — ready to play." + countNote
     : msg;
   if (ok) {
     const state: PositionState = {

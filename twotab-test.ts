@@ -80,7 +80,7 @@ async function main() {
   // Host: online mode -> 2-tab instant -> host -> create room
   (Array.from(appA.querySelectorAll(".mode-btn")).find((b) => (b as HTMLElement).dataset.mode === "online") as HTMLElement).click();
   await sleep(50);
-  check("host sees salon link", appA.innerHTML.includes("THE SALON LINK"));
+  check("host sees salon link", appA.innerHTML.includes("ONLINE LINK"));
   const hostStart = appA.querySelector("[data-act=host-start]") as HTMLElement;
   hostStart.click();
   await sleep(150);
@@ -101,7 +101,7 @@ async function main() {
   guestSession.start();
   await sleep(300);
   check("guest receives host config in-app", guestConfig !== null);
-  check("host UI shows guest joined toast", docA.body.innerHTML.includes("guest entered the salon") || appA.innerHTML.includes("HOST"));
+  check("host UI shows guest joined toast", docA.body.innerHTML.includes("guest joined") || appA.innerHTML.includes("HOST"));
   check("host board flipped? host=white so no", (appA.querySelector(".coords-files") as HTMLElement)?.textContent?.startsWith("a") === true);
 
   // Host performs draw (instant deal pref off -> perform draw -> skip)
