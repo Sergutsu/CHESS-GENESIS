@@ -1,5 +1,5 @@
 // ============================================================================
-//  CHESS GENESIS — End-of-Game Royal Banner: non-destructive summary modal
+//  CHESS GENESIS — End-of-Game Banner: non-destructive summary modal
 //  with result, position ID played, PGN/X-FEN export and rematch actions.
 // ============================================================================
 
@@ -33,7 +33,7 @@ export function resultTitle(res: NonNullable<GameResult>): {
     case "checkmate":
       return {
         headline: `CHECKMATE — ${winnerName(res.winner).toUpperCase()} TRIUMPHS`,
-        sub: "The King has fallen. The salon salutes the victor.",
+        sub: "The King has fallen. A decisive game.",
         score: res.winner === "w" ? "1 – 0" : "0 – 1",
       };
     case "stalemate":
@@ -75,7 +75,7 @@ export function resultTitle(res: NonNullable<GameResult>): {
     case "resign":
       return {
         headline: `RESIGNATION — ${winnerName(res.winner).toUpperCase()} WINS`,
-        sub: "The rival lowers the royal standard.",
+        sub: "The rival lowers their flag.",
         score: res.winner === "w" ? "1 – 0" : "0 – 1",
       };
   }

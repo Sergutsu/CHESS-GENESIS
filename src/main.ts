@@ -1,6 +1,7 @@
 // ============================================================================
-//  CHESS GENESIS — Application orchestrator ("Royal Gambit" salon).
-//  Wires: header, board salon, context ledger (pre-game Draw ceremony /
+//  CHESS GENESIS — Application orchestrator. Three switchable visual themes
+//  (noir / blanc / swiss), all driven by html[data-theme].
+//  Wires: header, board column, context ledger (pre-game Draw ceremony /
 //  draft / in-game), online session, promotion modal, end banner.
 // ============================================================================
 
@@ -90,6 +91,7 @@ class App {
   private drawOfferPending = false;
   private sanCache: string[] = [];
   private settingsOpen = false;
+  private theme: "noir" | "blanc" | "swiss" = "noir";
 
   // DOM refs
   private headerEl!: HTMLElement;
@@ -100,6 +102,13 @@ class App {
   private promotionHost!: HTMLElement;
 
   constructor() {
+    try {
+      const saved = localStorage.getItem("cg-theme");
+      if (saved === "noir" || saved === "blanc" || saved === "swiss") this.theme = saved;
+    } catch {
+      /* private mode / jsdom */
+    }
+    document.documentElement.setAttribute("data-theme", this.theme);
     this.app = document.getElementById("app")!;
     this.ctrl = new GameController();
     this.buildShell();
@@ -141,6 +150,21 @@ class App {
   }
 
   // ------------------------------------------------------------------
+  //  Theme
+  // ------------------------------------------------------------------
+
+  private applyTheme(t: "noir" | "blanc" | "swiss", rerender = true): void {
+    this.theme = t;
+    document.documentElement.setAttribute("data-theme", t);
+    try {
+      localStorage.setItem("cg-theme", t);
+    } catch {
+      /* ignore */
+    }
+    if (rerender) this.renderAll(); // re-renders pieces with the new set
+  }
+
+  // ------------------------------------------------------------------
   //  Shell
   // ------------------------------------------------------------------
 
@@ -155,8 +179,8 @@ class App {
     this.headerEl.innerHTML = `
       <div class="brand">
         <span class="brand-crest">♔</span>
-        <span class="brand-wordmark">ROYAL GAMBIT</span>
-        <span class="brand-sub">CHESS GENESIS</span>
+        <span class="brand-wordmark">CHESS GENESIS</span>
+        <span class="brand-sub">960 · LOCAL · ONLINE</span>
       </div>
       <div class="variant-pill-host"></div>
       <div class="header-controls">
@@ -167,7 +191,7 @@ class App {
         <button class="header-btn atlas-trigger" title="Position Atlas">ATLAS</button>
         <button class="icon-btn" data-act="sound" title="Toggle synthesized sound">♪</button>
         <button class="icon-btn" data-act="flip" title="Flip board (F)">⇅</button>
-        <button class="icon-btn" data-act="settings" title="Salon settings">⚙</button>
+        <button class="icon-btn" data-act="settings" title="Settings">⚙</button>
       </div>
     `;
     this.app.appendChild(this.headerEl);
@@ -268,7 +292,7 @@ class App {
       this.session.leave();
       this.session = null;
       this.waitingForOpponent = false;
-      toast("Returned to the local salon.");
+      toast("Back to local play.");
     }
     if (this.ctrl.phase === "playing") {
       // switching mid-game keeps the local game; online lobby appears in ledger
@@ -1037,10 +1061,35 @@ class App {
     panel.className = "ledger-panel settings-panel";
     panel.innerHTML = `
       <div class="panel-masthead">
-        <span class="panel-eyebrow">THE SALON</span>
+        <span class="panel-eyebrow">PREFERENCES</span>
         <h3 class="panel-title">SETTINGS</h3>
       </div>
       <div class="settings-body">
+        <div class="settings-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+          <span>Design theme</span>
+          <div class="theme-picker">
+            ${(
+              [
+                ["noir", "NOIR", "Flat graphite, slate & bone, amber."],
+                ["blanc", "BLANC", "Paper, limestone & oak, oxblood."],
+                ["swiss", "SWISS", "Deep green, bone panels, orange."],
+              ] as const
+            )
+              .map(
+                ([id, name, desc]) => `
+              <button class="theme-btn ${this.theme === id ? "active" : ""}" data-theme-choice="${id}">
+                <span class="theme-swatches">
+                  <i style="background:${id === "noir" ? "#131519" : id === "blanc" ? "#F7F4EC" : "#1E3D2F"}"></i>
+                  <i style="background:${id === "noir" ? "#E9E4D8" : id === "blanc" ? "#9A7B5F" : "#F2EDE3"}"></i>
+                  <i style="background:${id === "noir" ? "#E8A33D" : id === "blanc" ? "#7A2E2B" : "#E4572E"}"></i>
+                </span>
+                <span class="theme-btn-name">${name}</span>
+                <span class="theme-btn-desc">${desc}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+        </div>
         <label class="settings-row">
           <span>White's nameplate</span>
           <input class="name-input" data-color="w" value="${escapeAttr(this.localNames.w)}" maxlength="18"/>
@@ -1064,7 +1113,7 @@ class App {
           <div class="key-row"><kbd>F</kbd><span>flip the board</span></div>
           <div class="key-row"><kbd>Right-click</kbd><span>highlight a square · drag for arrows</span></div>
         </div>
-        <button class="gold-btn settings-close">RETURN TO THE SALON</button>
+        <button class="gold-btn settings-close">CLOSE</button>
       </div>
     `;
     panel.querySelectorAll<HTMLInputElement>(".name-input").forEach((inp) =>
@@ -1080,6 +1129,11 @@ class App {
       this.ctrl.setNoCastling((e.target as HTMLInputElement).checked);
       this.renderVariantPill();
     });
+    panel.querySelectorAll<HTMLButtonElement>("[data-theme-choice]").forEach((b) =>
+      b.addEventListener("click", () =>
+        this.applyTheme(b.dataset.themeChoice as "noir" | "blanc" | "swiss")
+      )
+    );
     panel.querySelector(".settings-close")?.addEventListener("click", () => {
       this.settingsOpen = false;
       this.renderAll();
@@ -1170,7 +1224,7 @@ class App {
         ${
           this.mode === "local"
             ? `<span class="mode-note-dot"></span> LOCAL PASS &amp; PLAY — two players, one board.`
-            : `<span class="mode-note-dot online-dot"></span> ONLINE — ${this.session?.connected ? "opponent connected" : "open the Salon Link to host or join"}.`
+            : `<span class="mode-note-dot online-dot"></span> ONLINE — ${this.session?.connected ? "opponent connected" : "open the Online Link to host or join"}.`
         }
       </div>
     `;
@@ -1354,7 +1408,7 @@ class App {
   private beginMatchPressed(): void {
     if (this.mode === "online") {
       if (!this.session?.connected) {
-        toast("No opponent has joined yet. Use the Salon Link.", "error");
+        toast("No opponent has joined yet. Use the Online Link.", "error");
         return;
       }
       // In online play the match begins once the draw is sealed on both ends;
@@ -1976,7 +2030,7 @@ class App {
       this.localNames.w = this.myColor === "w" ? "HOST" : "GUEST";
       this.localNames.b = this.myColor === "w" ? "GUEST" : "HOST";
       this.ctrl.flipped = this.myColor === "b";
-      toast(`A guest entered the salon — they play ${guestColor === "w" ? "White" : "Black"}.`, "royal");
+      toast(`A guest joined — they play ${guestColor === "w" ? "White" : "Black"}.`, "royal");
       audio.play("seal");
       // Prepare the shared draw from the host's committed seeds.
       this.prepareSharedPosition(cfg);
@@ -1997,7 +2051,7 @@ class App {
       this.localNames.w = hostColor === "w" ? "HOST" : "GUEST";
       this.localNames.b = hostColor === "w" ? "HOST" : "GUEST";
       this.ctrl.flipped = this.myColor === "b";
-      toast(`Joined the salon — you play ${this.myColor === "w" ? "White" : "Black"}.`, "royal");
+      toast(`Joined the room — you play ${this.myColor === "w" ? "White" : "Black"}.`, "royal");
       audio.play("seal");
       this.prepareSharedPosition(cfg);
       this.renderAll();
@@ -2146,7 +2200,7 @@ class App {
       this.renderAll();
     });
     session.on("opponentLeft", () => {
-      toast("Your opponent has left the salon.", "error", 4000);
+      toast("Your opponent left the room.", "error", 4000);
       this.waitingForOpponent = false;
       this.renderAll();
     });
@@ -2210,7 +2264,7 @@ class App {
     return `
       <div class="chat-block ${this.chatOpen ? "chat-open" : ""}">
         <button class="chat-toggle">
-          <span>✦ SALON CHAT</span>
+          <span>CHAT</span>
           <span class="chat-caret">${this.chatOpen ? "▾" : "▸"}</span>
         </button>
         <div class="chat-body">

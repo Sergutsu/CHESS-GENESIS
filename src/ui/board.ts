@@ -1,6 +1,6 @@
 // ============================================================================
-//  CHESS GENESIS — BoardView: the 64-square marquetry board with full dual
-//  input (drag-and-drop + click-to-move), Chess960 castling UX, tactical
+//  CHESS GENESIS — BoardView: the 64-square board with full dual input
+//  (drag-and-drop + click-to-move), Chess960 castling UX, tactical
 //  annotations (right-click highlight / arrows), coordinates and clocks.
 // ============================================================================
 
@@ -87,12 +87,6 @@ export class BoardView {
 
     const frame = el("div", "board-frame");
     this.root.appendChild(frame);
-
-    // Baroque corner fleurons (purely decorative SVG, outside the 64 squares)
-    frame.appendChild(fleuron("tl"));
-    frame.appendChild(fleuron("tr"));
-    frame.appendChild(fleuron("bl"));
-    frame.appendChild(fleuron("br"));
 
     const inner = el("div", "board-inner");
     frame.appendChild(inner);
@@ -461,22 +455,25 @@ function el(tag: string, cls: string): HTMLElement {
   return e;
 }
 
-function fleuron(corner: string): HTMLElement {
-  const d = el("div", "fleuron fleuron-" + corner);
-  d.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M4 36 C4 18 18 4 36 4 M8 36 C8 22 22 8 36 8 M14 36 C14 27 27 14 36 14"
-      fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M4 30 C10 30 12 28 12 22 C12 16 10 12 4 12" fill="none" stroke="currentColor" stroke-width="1.2"/>
-    <circle cx="7" cy="7" r="2.2" fill="currentColor"/>
+function castleCrownSvg(): string {
+  // Colour comes from .castle-badge { color: var(--accent) } per theme.
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 8 L5.5 13 H18.5 L21 8 L16.5 10.5 L12 6 L7.5 10.5 Z" fill="currentColor" stroke="rgba(0,0,0,0.45)" stroke-width="1.2" stroke-linejoin="round"/>
+    <rect x="5.5" y="14" width="13" height="4" rx="0.8" fill="currentColor" stroke="rgba(0,0,0,0.45)" stroke-width="1.2"/>
   </svg>`;
-  return d;
 }
 
-function castleCrownSvg(): string {
-  return `<svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3 8 L5.5 13 H18.5 L21 8 L16.5 10.5 L12 6 L7.5 10.5 Z" fill="#D4AF37" stroke="#231710" stroke-width="1.2" stroke-linejoin="round"/>
-    <rect x="5.5" y="14" width="13" height="4" rx="0.8" fill="#D4AF37" stroke="#231710" stroke-width="1.2"/>
-  </svg>`;
+function annotationColors(): { gold: string; crimson: string } {
+  let theme = "noir";
+  try {
+    const t = document?.documentElement?.getAttribute?.("data-theme");
+    if (t === "blanc" || t === "swiss") theme = t;
+  } catch {
+    /* ignore */
+  }
+  if (theme === "blanc") return { gold: "#7A2E2B", crimson: "#2F6B4F" };
+  if (theme === "swiss") return { gold: "#E4572E", crimson: "#B3271E" };
+  return { gold: "#E8A33D", crimson: "#E04B4B" };
 }
 
 function squareCenter(sq: Square, flipped: boolean): { x: number; y: number } {
@@ -503,7 +500,7 @@ export function arrowSvg(a: AnnotationArrow, flipped: boolean): string {
   const ey = to.y - uy * shorten;
   const sx = from.x + ux * 0.32;
   const sy = from.y + uy * 0.32;
-  const color = a.color === "gold" ? "#D4AF37" : "#9E2A2B";
+  const color = annotationColors()[a.color];
   const headW = 0.34;
   const headL = 0.42;
   const px = -uy;

@@ -1,10 +1,15 @@
-# CHESS GENESIS · Royal Gambit
+# CHESS GENESIS
 
-A museum-grade **Classic Baroque** 2-player chess salon (Local & Online) built around
-the Fischer–Polgár **Chess960 draw experiment** and every documented 8×8, 32-piece
+A 2-player chess app (Local & Online) built around the Fischer–Polgár
+**Chess960 draw experiment** and every documented 8×8, 32-piece
 starting-position system in chess history.
 
-![Classic Baroque craftsmanship: walnut marquetry, gold inlay, carved ivory & ebony pieces]
+Three switchable design themes — each with its own hand-drawn SVG Staunton
+piece set — selected in **Settings** and remembered across visits:
+
+- **NOIR** — flat graphite, slate & bone squares, amber accent.
+- **BLANC** — warm paper, limestone & oak squares, oxblood accent, porcelain pieces.
+- **SWISS** — deep green & bone colour blocks, signal-orange accent, chunky poster pieces.
 
 ## ♔ Play it on GitHub Pages
 
