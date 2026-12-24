@@ -1,0 +1,23 @@
+{
+  "name": "chess-genesis",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CHESS GENESIS — Baroque 2-player chess (Local & Online) built on the Fischer–Polgár Chess960 draw experiment and every documented 8x8 starting-position system.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1",
+    "puppeteer": "^26.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.2"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5"
+  }
+}
