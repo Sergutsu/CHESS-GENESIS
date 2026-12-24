@@ -169,8 +169,6 @@ textarea {
   position: relative;
   height: 100vh;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
 }
 
@@ -197,16 +195,20 @@ kbd {
 
 /* ---------------- Header ---------------- */
 .salon-header {
-  position: relative;
-  z-index: 5;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 22px;
-  border-bottom: 2px solid var(--header-line);
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: var(--header-bg);
-  flex: 0 0 auto;
+  box-shadow: var(--shadow);
 }
 
 .brand {
@@ -368,58 +370,75 @@ html[data-theme="swiss"] .brand-sub {
   opacity: 0.45;
 }
 
+.icon-btn.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
 /* ---------------- Layout ---------------- */
 .salon {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 1;
-  display: flex;
-  gap: 18px;
-  padding: 14px 18px 18px;
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .salon-board-col {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
 }
 
-.salon-ledger-col {
-  flex: 0 0 380px;
-  width: 380px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  gap: 12px;
-}
-
+/* The board is full-screen: the mount fills the viewport and the board
+   is sized to min(vw, vh) by BoardView.fitBoard(). */
 .board-mount {
-  flex: 1 1 auto;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
 }
 
+/* Floating side panel: overlays the board on the right; never takes
+   layout space. Collapsed via the header panel button. */
+.salon-ledger-col {
+  position: absolute;
+  right: 14px;
+  top: 78px;
+  bottom: 14px;
+  width: 384px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.salon-ledger-col.ledger-collapsed {
+  display: none;
+}
+
+/* Floating banner strip above the bottom plate. */
 .banner-host {
-  position: relative;
-  flex: 0 0 auto;
-  width: 100%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 72px;
+  width: min(560px, 92vw);
+  z-index: 30;
   display: flex;
   justify-content: center;
+  pointer-events: none;
+}
+
+.banner-host > * {
+  pointer-events: auto;
 }
 
 /* ---------------- Player plates ---------------- */
 .player-plate {
-  width: 100%;
-  max-width: var(--board-size, min(76vh, 720px));
+  position: absolute;
+  left: 14px;
+  width: min(360px, 44vw);
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -427,8 +446,16 @@ html[data-theme="swiss"] .brand-sub {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--panel);
+  box-shadow: var(--shadow);
   transition: border-color 0.25s, box-shadow 0.25s;
-  flex: 0 0 auto;
+}
+
+.player-plate.plate-top {
+  top: 78px;
+}
+
+.player-plate.plate-bottom {
+  bottom: 14px;
 }
 
 .player-plate.plate-active {
@@ -2446,21 +2473,24 @@ html[data-theme="swiss"] .gold-btn {
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 880px) {
-  .salon {
-    flex-direction: column;
-    padding: 10px;
-    gap: 10px;
-  }
-
   .salon-ledger-col {
-    flex: 1 1 auto;
-    width: 100%;
+    position: fixed;
+    inset: 12px;
+    top: 64px;
+    width: auto;
+    z-index: 60;
   }
 
-  .board-mount {
-    flex: 0 0 auto;
-    height: min(94vw, 58vh);
-    min-height: 230px;
+  .player-plate.plate-top {
+    top: 64px;
+    left: 12px;
+    width: calc(100vw - 24px);
+  }
+
+  .player-plate.plate-bottom {
+    bottom: 12px;
+    left: 12px;
+    width: calc(100vw - 24px);
   }
 
   .brand-sub {

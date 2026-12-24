@@ -1,6 +1,6 @@
 // Board sizing regression test — guards against the "1 square" collapse.
 // jsdom has no layout engine, so we simulate mount dimensions explicitly:
-//  A) normal desktop mount (800x640) -> board must be 640px square
+//  A) normal desktop mount (800x640) -> board must be 620px square (full-screen minus 20px margin)
 //  B) collapsed mount (0x0, the reported bug) -> fallback must give a real
 //     square (>= 220px), never a zero-size board
 //  C) mount wider than tall -> square sized by height
@@ -65,7 +65,7 @@ check("64 squares in grid", grid.children.length === 64);
 check("grid uses CSS grid", true);
 
 // A) normal desktop mount
-check("A) 800x640 mount -> 640px square", root.style.width === "640px" && root.style.height === "640px", `got ${root.style.width}x${root.style.height}`);
+check("A) 800x640 mount -> 620px square", root.style.width === "620px" && root.style.height === "620px", `got ${root.style.width}x${root.style.height}`);
 
 // B) collapsed mount (the reported "1 square" bug)
 mountW = 0;
@@ -79,19 +79,19 @@ check("B) collapsed mount -> still a real square (>=220px)", w >= 220 && w === h
 mountW = 900;
 mountH = 500;
 board.refit();
-check("C) 900x500 mount -> 500px square", root.style.width === "500px" && root.style.height === "500px", `got ${root.style.width}x${root.style.height}`);
+check("C) 900x500 mount -> 480px square", root.style.width === "480px" && root.style.height === "480px", `got ${root.style.width}x${root.style.height}`);
 
 // D) taller than wide
 mountW = 420;
 mountH = 900;
 board.refit();
-check("D) 420x900 mount -> 420px square", root.style.width === "420px" && root.style.height === "420px", `got ${root.style.width}x${root.style.height}`);
+check("D) 420x900 mount -> 400px square", root.style.width === "400px" && root.style.height === "400px", `got ${root.style.width}x${root.style.height}`);
 
 // E) mount grows -> board grows
 mountW = 700;
 mountH = 700;
 board.refit();
-check("E) grown mount -> 700px square", root.style.width === "700px" && root.style.height === "700px", `got ${root.style.width}x${root.style.height}`);
+check("E) grown mount -> 680px square", root.style.width === "680px" && root.style.height === "680px", `got ${root.style.width}x${root.style.height}`);
 
 // F) min-size floor (tiny mount)
 mountW = 100;
