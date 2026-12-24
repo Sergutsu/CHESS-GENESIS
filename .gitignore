@@ -1,0 +1,9 @@
+node_modules
+dist
+*.log
+.DS_Store
+.smoke-out.mjs
+.integration-out.mjs
+.netplay-out.mjs
+.twotab-out.mjs
+.debug-*.mjs
