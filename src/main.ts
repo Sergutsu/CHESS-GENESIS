@@ -91,6 +91,7 @@ class App {
   private drawOfferPending = false;
   private sanCache: string[] = [];
   private settingsOpen = false;
+  private ledgerOpen = typeof window !== "undefined" ? window.innerWidth >= 900 : true;
   private theme: "noir" | "blanc" | "swiss" = "noir";
 
   // DOM refs
@@ -191,6 +192,7 @@ class App {
         <button class="header-btn atlas-trigger" title="Position Atlas">ATLAS</button>
         <button class="icon-btn" data-act="sound" title="Toggle synthesized sound">♪</button>
         <button class="icon-btn" data-act="flip" title="Flip board (F)">⇅</button>
+        <button class="icon-btn" data-act="panel" title="Show / hide floating panel">▤</button>
         <button class="icon-btn" data-act="settings" title="Settings">⚙</button>
       </div>
     `;
@@ -209,8 +211,13 @@ class App {
       toast(muted ? "Sound muted." : "Sound restored.");
     });
     this.headerEl.querySelector("[data-act=flip]")?.addEventListener("click", () => this.flipBoard());
+    this.headerEl.querySelector("[data-act=panel]")?.addEventListener("click", () => {
+      this.ledgerOpen = !this.ledgerOpen;
+      this.renderAll();
+    });
     this.headerEl.querySelector("[data-act=settings]")?.addEventListener("click", () => {
       this.settingsOpen = !this.settingsOpen;
+      if (this.settingsOpen) this.ledgerOpen = true;
       this.renderAll();
     });
 
@@ -904,6 +911,9 @@ class App {
   private updateHeaderButtons(): void {
     const soundBtn = this.headerEl.querySelector("[data-act=sound]");
     soundBtn?.classList.toggle("muted", audio.muted);
+    const panelBtn = this.headerEl.querySelector("[data-act=panel]");
+    panelBtn?.classList.toggle("active", this.ledgerOpen);
+    panelBtn?.setAttribute("aria-pressed", String(this.ledgerOpen));
   }
 
   private renderVariantPill(): void {
@@ -1034,6 +1044,7 @@ class App {
   // ------------------------------------------------------------------
 
   private renderLedgerPanel(): void {
+    this.salonRight.classList.toggle("ledger-collapsed", !this.ledgerOpen);
     this.salonRight.innerHTML = "";
     if (this.settingsOpen) {
       this.renderSettingsPanel();

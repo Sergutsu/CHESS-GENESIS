@@ -158,7 +158,8 @@ export class BoardView {
       const vw = window.innerWidth || 640;
       availW = Math.max(200, Math.min(vw * 0.92, 720));
     }
-    const size = Math.max(220, Math.floor(Math.min(availW, availH)));
+    // Full-screen board: fill min(vw, vh) minus a small breathing margin.
+    const size = Math.max(220, Math.floor(Math.min(availW, availH)) - 20);
     if (size !== this.lastFitSize) {
       this.lastFitSize = size;
       this.root.style.width = size + "px";

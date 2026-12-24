@@ -193,6 +193,20 @@ async function main() {
   await new Promise((r) => setTimeout(r, 30));
   assert("manual offer/answer UI", html().includes("GENERATE OFFER CODE"));
 
+  // ---- Floating full-screen layout: panel toggle collapses the overlay ----
+  {
+    const panelBtn = app.querySelector('[data-act="panel"]') as HTMLElement;
+    assert("panel toggle button present", !!panelBtn);
+    assert("floating panel open by default", !app.querySelector(".salon-ledger-col")!.classList.contains("ledger-collapsed"));
+    panelBtn.click();
+    await new Promise((r) => setTimeout(r, 30));
+    assert("panel collapses on toggle", app.querySelector(".salon-ledger-col")!.classList.contains("ledger-collapsed"));
+    assert("board still rendered while panel collapsed", app.querySelectorAll(".square").length === 64);
+    panelBtn.click();
+    await new Promise((r) => setTimeout(r, 30));
+    assert("panel reopens on toggle", !app.querySelector(".salon-ledger-col")!.classList.contains("ledger-collapsed"));
+  }
+
   // ---- Themes: three piece sets, picker switches data-theme ----
   {
     const sets = new Set<string>();
