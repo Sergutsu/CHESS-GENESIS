@@ -91,13 +91,16 @@ class App {
   private drawOfferPending = false;
   private sanCache: string[] = [];
   private settingsOpen = false;
-  private ledgerOpen = typeof window !== "undefined" ? window.innerWidth >= 900 : true;
+  private ledgerOpen = typeof window !== "undefined" ? window.innerWidth >= 980 : true;
+  private tableMode = false;
   private theme: "noir" | "blanc" | "swiss" = "noir";
 
   // DOM refs
   private headerEl!: HTMLElement;
   private variantPillEl!: HTMLElement;
-  private salonLeft!: HTMLElement;
+  private salonEl!: HTMLElement;
+  private railLeft!: HTMLElement;
+  private boardCol!: HTMLElement;
   private salonRight!: HTMLElement;
   private bannerHost!: HTMLElement;
   private promotionHost!: HTMLElement;
@@ -192,7 +195,8 @@ class App {
         <button class="header-btn atlas-trigger" title="Position Atlas">ATLAS</button>
         <button class="icon-btn" data-act="sound" title="Toggle synthesized sound">♪</button>
         <button class="icon-btn" data-act="flip" title="Flip board (F)">⇅</button>
-        <button class="icon-btn" data-act="panel" title="Show / hide floating panel">▤</button>
+        <button class="icon-btn" data-act="panel" title="Show / hide panel">▤</button>
+        <button class="icon-btn" data-act="table" title="Table view — 2 players, one device">⊞</button>
         <button class="icon-btn" data-act="settings" title="Settings">⚙</button>
       </div>
     `;
@@ -215,6 +219,16 @@ class App {
       this.ledgerOpen = !this.ledgerOpen;
       this.renderAll();
     });
+    this.headerEl.querySelector("[data-act=table]")?.addEventListener("click", () => {
+      this.tableMode = !this.tableMode;
+      if (this.tableMode) {
+        this.ctrl.autoFlip = true; // each player sees their pieces at the bottom
+        this.ledgerOpen = false; // board takes the freed column
+        toast("Table view: the board flips each turn. Use ▤ to reopen the panel.", "good");
+      }
+      this.applyTableLayout();
+      this.renderAll();
+    });
     this.headerEl.querySelector("[data-act=settings]")?.addEventListener("click", () => {
       this.settingsOpen = !this.settingsOpen;
       if (this.settingsOpen) this.ledgerOpen = true;
@@ -224,21 +238,28 @@ class App {
     const salon = document.createElement("main");
     salon.className = "salon";
     this.app.appendChild(salon);
+    this.salonEl = salon;
 
-    this.salonLeft = document.createElement("section");
-    this.salonLeft.className = "salon-board-col";
-    salon.appendChild(this.salonLeft);
+    // Left rail: player plates (space-between, mirroring the board).
+    this.railLeft = document.createElement("aside");
+    this.railLeft.className = "salon-rail-left";
+    salon.appendChild(this.railLeft);
+
+    // Board column: mount + result banner. Plates join this column
+    // only in table mode (see applyTableLayout).
+    this.boardCol = document.createElement("section");
+    this.boardCol.className = "salon-board-col";
+    salon.appendChild(this.boardCol);
 
     this.salonRight = document.createElement("aside");
     this.salonRight.className = "salon-ledger-col";
     salon.appendChild(this.salonRight);
 
-    // Board column: plate, board mount, plate.
     const boardMount = document.createElement("div");
     boardMount.className = "board-mount";
-    this.plateTop = new PlayerPlate(this.salonLeft, "b", "top");
-    this.salonLeft.appendChild(boardMount);
-    this.plateBottom = new PlayerPlate(this.salonLeft, "w", "bottom");
+    this.plateTop = new PlayerPlate(this.railLeft, "b", "top");
+    this.boardCol.appendChild(boardMount);
+    this.plateBottom = new PlayerPlate(this.railLeft, "w", "bottom");
     this.board = new BoardView(boardMount, {
       onSquareClick: (sq, ev) => this.onSquareClick(sq, ev),
       onDrop: (from, to) => this.onBoardDrop(from, to),
@@ -250,7 +271,7 @@ class App {
 
     this.bannerHost = document.createElement("div");
     this.bannerHost.className = "banner-host";
-    this.salonLeft.appendChild(this.bannerHost);
+    this.boardCol.appendChild(this.bannerHost);
 
     this.promotionHost = document.createElement("div");
     this.promotionHost.className = "modal-overlay promotion-overlay hidden";
@@ -901,6 +922,8 @@ class App {
       this.refreshBoardInteractive();
     }
     this.renderLedgerPanel();
+    this.salonEl.classList.toggle("layout-table", this.tableMode);
+    this.salonEl.classList.toggle("panel-closed", !this.ledgerOpen);
     this.renderBannerHost();
     this.updateHeaderButtons();
     // Layout-affecting elements (plates, banner strip) may have changed the
@@ -914,6 +937,9 @@ class App {
     const panelBtn = this.headerEl.querySelector("[data-act=panel]");
     panelBtn?.classList.toggle("active", this.ledgerOpen);
     panelBtn?.setAttribute("aria-pressed", String(this.ledgerOpen));
+    const tableBtn = this.headerEl.querySelector("[data-act=table]");
+    tableBtn?.classList.toggle("active", this.tableMode);
+    tableBtn?.setAttribute("aria-pressed", String(this.tableMode));
   }
 
   private renderVariantPill(): void {
@@ -999,19 +1025,28 @@ class App {
   }
 
   private swapPlates(topColor: Color, bottomColor: Color): void {
-    const mount = this.salonLeft;
-    const boardMount = this.board.root.parentElement!;
     this.plateTop.root.remove();
     this.plateBottom.root.remove();
-    this.plateTop = new PlayerPlate(mount, topColor, "top");
-    mount.insertBefore(this.plateTop.root, boardMount);
-    this.plateBottom = new PlayerPlate(mount, bottomColor, "bottom");
-    // move banner host to end
-    this.bannerHost.remove();
-    mount.appendChild(this.plateBottom.root);
-    mount.appendChild(this.bannerHost);
+    this.plateTop = new PlayerPlate(this.railLeft, topColor, "top");
+    this.plateBottom = new PlayerPlate(this.railLeft, bottomColor, "bottom");
+    this.applyTableLayout();
     this.renderPlates();
     this.board.refit();
+  }
+
+  // Side layout: plates stacked in the left rail. Table layout: plates
+  // bracket the board (top & bottom) so each player sits on their own
+  // side of the table.
+  private applyTableLayout(): void {
+    if (this.tableMode) {
+      const boardMount = this.board.root.parentElement!;
+      if (this.plateTop.root.parentElement !== this.boardCol)
+        this.boardCol.insertBefore(this.plateTop.root, boardMount);
+      if (this.plateBottom.root.parentElement !== this.boardCol)
+        this.boardCol.insertBefore(this.plateBottom.root, this.bannerHost);
+    } else {
+      this.railLeft.append(this.plateTop.root, this.plateBottom.root);
+    }
   }
 
   private renderLobbyBoard(): void {
